@@ -27,7 +27,7 @@ SHORT_DESCRIPTION = "short description"
 
 args = {
   "owner": OWNER,
-  "start_date": pendulum.datetime(2026, 8, 1, tz="Asia/Bishkek"),
+  "start_date": pendulum.datetime(2026, 9, 1, tz="Asia/Bishkek"),
   "catchup": True,
   "retries": 3,
   "retry_delay": pendulum.duration(hours=1),
@@ -48,19 +48,19 @@ def get_and_transfer_api_data_to_s3(**context):
 
     conn.sql(
         f"""
-SET TIMEZONE="UTC";
+SET TIMEZONE='UTC';
 INSTALL httpfs;
 LOAD httpfs;
 SET s3_url_style = 'path';
 SET s3_endpoint = 'minio:9000';
 SET s3_access_key_id = '{ACCESS_KEY}';
-SET s3_secret_access_key = '{SECRET_KEY}'
+SET s3_secret_access_key = '{SECRET_KEY}';
 SET s3_use_ssl = FALSE;
 
 COPY
 (
   SELECT *
-  FROM read_csv_auto('https://earthquake.urgs.gov/fdsnws/event/1/query?format=csv&starttime={start_date}&endtime={end_date}') AS res
+  FROM read_csv_auto('https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime={start_date}&endtime={end_date}') AS res
 ) TO 's3://prod/{LAYER}/{SOURCE}/{start_date}/{start_date}_00-00-00.gz.parquet';
 
         """
@@ -86,8 +86,8 @@ with DAG(
         task_id = "start",
     )
 
-    get_and_trnasfer_api_data_to_s3 = PythonOperator(
-        task_id="get_and_trnasfer_api_data_to_s3",
+    get_and_transfer_api_data_to_s3 = PythonOperator(
+        task_id="get_and_transfer_api_data_to_s3",
         python_callable=get_and_transfer_api_data_to_s3,
     )
 
